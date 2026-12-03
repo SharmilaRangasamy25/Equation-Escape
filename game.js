@@ -15,6 +15,7 @@ let timerInterval;
 let gameOver = false;
 let answerCorrect = false;
 let lives = 3;
+let score = 0;
 
 const correctAnswer = 5;
 
@@ -101,8 +102,23 @@ function isColliding(x, y) {
     return false;
 }
 
+// Check if player is near terminal
+function isNearTerminal() {
+    return (
+        player.x < equationTerminal.x + equationTerminal.width &&
+        player.x + player.width > equationTerminal.x &&
+        player.y < equationTerminal.y + equationTerminal.height &&
+        player.y + player.height > equationTerminal.y
+    );
+}
+
 // Draw equation terminal
 function drawEquationTerminal() {
+    const nearTerminal = isNearTerminal();
+
+    ctx.shadowBlur = nearTerminal ? 25 : 8;
+    ctx.shadowColor = "#facc15";
+
     ctx.fillStyle = equationTerminal.color;
 
     ctx.fillRect(
@@ -112,22 +128,19 @@ function drawEquationTerminal() {
         equationTerminal.height
     );
 
+    ctx.shadowBlur = 0;
+
     ctx.fillStyle = "#000000";
-    ctx.font = "20px Arial";
+    ctx.font = "bold 25px Arial";
+    ctx.textAlign = "center";
 
     ctx.fillText(
         "?",
-        equationTerminal.x + 17,
-        equationTerminal.y + 32
+        equationTerminal.x + equationTerminal.width / 2,
+        equationTerminal.y + 33
     );
-}
-function isNearTerminal() {
-    return (
-        player.x < equationTerminal.x + equationTerminal.width &&
-        player.x + player.width > equationTerminal.x &&
-        player.y < equationTerminal.y + equationTerminal.height &&
-        player.y + player.height > equationTerminal.y
-    );
+
+    ctx.textAlign = "left";
 }
 
 // Move player
@@ -165,39 +178,34 @@ function movePlayer() {
     let nextY = player.y + dy * player.speed;
 
     // Canvas boundaries
-    if (nextX < 0) {
-        nextX = 0;
-    }
+    nextX = Math.max(
+        0,
+        Math.min(nextX, canvas.width - player.width)
+    );
 
-    if (nextY < 0) {
-        nextY = 0;
-    }
-
-    if (nextX + player.width > canvas.width) {
-        nextX = canvas.width - player.width;
-    }
-
-    if (nextY + player.height > canvas.height) {
-        nextY = canvas.height - player.height;
-    }
+    nextY = Math.max(
+        0,
+        Math.min(nextY, canvas.height - player.height)
+    );
 
     // Obstacle collision
     if (isColliding(nextX, nextY)) {
-        lives--;
-        livesElement.textContent = lives;
+        if (dx !== 0 || dy !== 0) {
+            lives--;
+            livesElement.textContent = lives;
 
-        message.textContent = "You hit an obstacle!";
-        message.style.color = "red";
+            message.textContent = "You hit an obstacle!";
+            message.style.color = "red";
 
-        // Return player to starting position
-        player.x = 50;
-        player.y = 50;
+            player.x = 50;
+            player.y = 50;
 
-        if (lives <= 0) {
-            gameOver = true;
-            clearInterval(timerInterval);
+            if (lives <= 0) {
+                gameOver = true;
+                clearInterval(timerInterval);
 
-            message.textContent = "Game Over! No lives left";
+                message.textContent = "Game Over! No lives left";
+            }
         }
 
         return;
@@ -205,10 +213,11 @@ function movePlayer() {
 
     player.x = nextX;
     player.y = nextY;
+
     if (isNearTerminal()) {
-    message.textContent = "Terminal reached! Enter your answer.";
-    message.style.color = "yellow";
-}
+        message.textContent = "Terminal reached! Enter your answer.";
+        message.style.color = "yellow";
+    }
 }
 
 // Draw background and grid
@@ -219,7 +228,6 @@ function drawBackground() {
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = 1;
 
-    // Vertical grid lines
     for (let x = 0; x <= canvas.width; x += 40) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -227,7 +235,6 @@ function drawBackground() {
         ctx.stroke();
     }
 
-    // Horizontal grid lines
     for (let y = 0; y <= canvas.height; y += 40) {
         ctx.beginPath();
         ctx.moveTo(0, y);
@@ -267,6 +274,7 @@ function startTimer() {
 // Draw game
 function drawGame() {
     drawBackground();
+
     drawObstacles();
     drawEquationTerminal();
 
@@ -292,22 +300,23 @@ function drawGame() {
     }
 
     // Win screen
-if (answerCorrect) {
-    ctx.fillStyle = "rgba(0, 100, 0, 0.7)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (answerCorrect) {
+        ctx.fillStyle = "rgba(0, 100, 0, 0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "lime";
-    ctx.font = "bold 40px Arial";
-    ctx.textAlign = "center";
+        ctx.fillStyle = "lime";
+        ctx.font = "bold 40px Arial";
+        ctx.textAlign = "center";
 
-    ctx.fillText(
-        "YOU WIN!",
-        canvas.width / 2,
-        canvas.height / 2
-    );
+        ctx.fillText(
+            "YOU WIN!",
+            canvas.width / 2,
+            canvas.height / 2
+        );
 
-    ctx.textAlign = "left";
-}
+        ctx.textAlign = "left";
+    }
+
     requestAnimationFrame(drawGame);
 }
 
@@ -316,27 +325,31 @@ submitBtn.addEventListener("click", function() {
     if (gameOver || answerCorrect) {
         return;
     }
-    
+
+    if (answerInput.value.trim() === "") {
+        message.textContent = "Please enter your answer!";
+        message.style.color = "white";
+        return;
+    }
+
     if (!isNearTerminal()) {
         message.textContent = "Move near the yellow terminal first!";
         message.style.color = "yellow";
         return;
     }
+
     const userAnswer = Number(answerInput.value);
 
-    if (answerInput.value.trim() === "") {
-        message.textContent = "Please enter your answer!";
-        message.style.color = "white";
-    } else if (userAnswer === correctAnswer) {
+    if (userAnswer === correctAnswer) {
         clearInterval(timerInterval);
+
+        score = 100;
+        scoreDisplay.textContent = score;
 
         message.textContent = "Correct answer! Exit unlocked!";
         message.style.color = "green";
 
-        if (!answerCorrect) {
-            scoreDisplay.textContent = "100";
-            answerCorrect = true;
-        }
+        answerCorrect = true;
     } else {
         message.textContent = "Wrong answer! Try again.";
         message.style.color = "red";
@@ -353,6 +366,7 @@ restartBtn.addEventListener("click", function() {
 
     gameOver = false;
     answerCorrect = false;
+    score = 0;
 
     clearInterval(timerInterval);
 
