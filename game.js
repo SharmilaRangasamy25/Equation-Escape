@@ -265,6 +265,14 @@ submitBtn.addEventListener("click", function() {
 const restartBtn = document.getElementById("restartBtn");
 
 restartBtn.addEventListener("click", function() {
+    timeLeft = 60;
+    timerElement.textContent = timeLeft;
+
+    gameOver = false;
+    answerCorrect = false;
+
+    clearInterval(timerInterval);
+    startTimer();
     player.x = 50;
     player.y = 50;
 
