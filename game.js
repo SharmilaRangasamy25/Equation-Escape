@@ -282,6 +282,8 @@ submitBtn.addEventListener("click", function() {
 const restartBtn = document.getElementById("restartBtn");
 
 restartBtn.addEventListener("click", function() {
+    lives = 3;
+livesElement.textContent = lives;
     timeLeft = 60;
     timerElement.textContent = timeLeft;
 
