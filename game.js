@@ -6,6 +6,11 @@ let gameOver = false;
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+
+let lives = 3;
+
+const livesElement = document.getElementById("lives");
+
 // Player
 const player = {
     x: 50,
