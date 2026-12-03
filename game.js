@@ -279,6 +279,23 @@ function drawGame() {
         ctx.textAlign = "left";
     }
 
+    // Win screen
+if (answerCorrect) {
+    ctx.fillStyle = "rgba(0, 100, 0, 0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "lime";
+    ctx.font = "bold 40px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "YOU WIN!",
+        canvas.width / 2,
+        canvas.height / 2
+    );
+
+    ctx.textAlign = "left";
+}
     requestAnimationFrame(drawGame);
 }
 
