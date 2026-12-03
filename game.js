@@ -5,6 +5,7 @@ const timerElement = document.getElementById("timer");
 const livesElement = document.getElementById("lives");
 const levelElement = document.getElementById("level");
 const scoreElement = document.getElementById("score");
+const wasteCountElement = document.getElementById("wasteCount");
 
 const answerInput = document.getElementById("answerInput");
 const submitBtn = document.getElementById("submitBtn");
@@ -12,60 +13,195 @@ const restartBtn = document.getElementById("restartBtn");
 const messageElement = document.getElementById("message");
 
 const player = {
-    x: 50,
-    y: 50,
-    width: 30,
-    height: 30,
-    color: "deepskyblue",
-    speed: 4
+    x: 40,
+    y: 40,
+    width: 28,
+    height: 28,
+    speed: 3.5,
+    color: "blue"
 };
 
-let timeLeft = 60;
-let lives = 3;
+let level = 1;
 let score = 0;
-let currentLevel = 1;
+let lives = 3;
+let timeLeft = 60;
+let wasteCount = 0;
 
-let gameOver = false;
+let gameRunning = true;
 let gameWon = false;
-let exitUnlocked = false;
-let answerCorrect = false;
+let gameOver = false;
+let terminalUnlocked = false;
 
-let timerInterval;
+const keys = {};
 
-let keys = {};
+const levels = {
+    1: {
+        question: "2 + 3",
+        answer: 5,
+        playerStart: { x: 40, y: 40 },
+        terminal: { x: 580, y: 50, width: 70, height: 50 },
+        exit: { x: 620, y: 370, width: 45, height: 45 },
+        obstacles: [
+            { x: 150, y: 80, width: 35, height: 120 },
+            { x: 280, y: 200, width: 120, height: 30 },
+            { x: 450, y: 100, width: 30, height: 130 }
+        ],
+        energyCells: [
+            { x: 120, y: 300, collected: false },
+            { x: 350, y: 100, collected: false },
+            { x: 500, y: 300, collected: false }
+        ]
+    },
 
-let correctAnswer = 5;
-
-let equationTerminal = {
-    x: 600,
-    y: 300,
-    width: 50,
-    height: 50
+    2: {
+        question: "6 + 6",
+        answer: 12,
+        playerStart: { x: 40, y: 40 },
+        terminal: { x: 580, y: 50, width: 70, height: 50 },
+        exit: { x: 620, y: 370, width: 45, height: 45 },
+        obstacles: [
+            { x: 120, y: 100, width: 30, height: 150 },
+            { x: 250, y: 50, width: 100, height: 30 },
+            { x: 400, y: 200, width: 30, height: 150 },
+            { x: 500, y: 100, width: 100, height: 30 }
+        ],
+        energyCells: [
+            { x: 180, y: 320, collected: false },
+            { x: 350, y: 150, collected: false },
+            { x: 520, y: 320, collected: false }
+        ]
+    }
 };
 
-let exitDoor = {
-    x: canvas.width - 70,
-    y: 50,
-    width: 40,
-    height: 60
-};
+let currentLevel = levels[level];
+function isColliding(a, b) {
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
+}
 
-let obstacles = [
-    { x: 200, y: 100, width: 40, height: 100 },
-    { x: 350, y: 250, width: 100, height: 40 },
-    { x: 500, y: 100, width: 40, height: 120 }
-];
-let wasteItems = [
-    { x: 150, y: 50, width: 20, height: 20 },
-    { x: 300, y: 180, width: 20, height: 20 },
-    { x: 550, y: 250, width: 20, height: 20 }
-];
+// Keyboard controls
+document.addEventListener("keydown", function (event) {
+    keys[event.key.toLowerCase()] = true;
 
+    if (
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown" ||
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight"
+    ) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("keyup", function (event) {
+    keys[event.key.toLowerCase()] = false;
+});
+
+// Move player and prevent obstacle collision
+function movePlayer() {
+    if (!gameRunning) return;
+
+    let dx = 0;
+    let dy = 0;
+
+    if (keys["arrowleft"] || keys["a"]) {
+        dx = -1;
+    }
+
+    if (keys["arrowright"] || keys["d"]) {
+        dx = 1;
+    }
+
+    if (keys["arrowup"] || keys["w"]) {
+        dy = -1;
+    }
+
+    if (keys["arrowdown"] || keys["s"]) {
+        dy = 1;
+    }
+
+    // Normalize diagonal movement
+    if (dx !== 0 && dy !== 0) {
+        dx *= Math.SQRT1_2;
+        dy *= Math.SQRT1_2;
+    }
+
+    dx *= player.speed;
+    dy *= player.speed;
+
+    // Move horizontally first
+    player.x += dx;
+
+    // Canvas boundary
+    if (player.x < 0) {
+        player.x = 0;
+    }
+
+    if (player.x + player.width > canvas.width) {
+        player.x = canvas.width - player.width;
+    }
+
+    // Obstacle collision horizontally
+    for (const obstacle of currentLevel.obstacles) {
+        if (isColliding(player, obstacle)) {
+            player.x -= dx;
+            break;
+        }
+    }
+
+    // Move vertically
+    player.y += dy;
+
+    // Canvas boundary
+    if (player.y < 0) {
+        player.y = 0;
+    }
+
+    if (player.y + player.height > canvas.height) {
+        player.y = canvas.height - player.height;
+    }
+
+    // Obstacle collision vertically
+    for (const obstacle of currentLevel.obstacles) {
+        if (isColliding(player, obstacle)) {
+            player.y -= dy;
+            break;
+        }
+    }
+}
+
+// Collect energy cells
+function collectEnergyCells() {
+    for (const cell of currentLevel.energyCells) {
+        if (cell.collected) continue;
+
+        const cellBox = {
+            x: cell.x,
+            y: cell.y,
+            width: 20,
+            height: 20
+        };
+
+        if (isColliding(player, cellBox)) {
+            cell.collected = true;
+            wasteCount++;
+            score += 10;
+
+            updateHUD();
+            messageElement.textContent = "Energy cell collected! +10 points";
+        }
+    }
+}
 function drawBackground() {
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#071d35";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.strokeStyle = "#334155";
+    // Grid lines
+    ctx.strokeStyle = "#123653";
     ctx.lineWidth = 1;
 
     for (let x = 0; x < canvas.width; x += 40) {
@@ -83,7 +219,100 @@ function drawBackground() {
     }
 }
 
+function drawObstacles() {
+    for (const obstacle of currentLevel.obstacles) {
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+    }
+}
+
+function drawEnergyCells() {
+    for (const cell of currentLevel.energyCells) {
+        if (cell.collected) continue;
+
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(cell.x, cell.y, 20, 20);
+
+        ctx.strokeStyle = "#fff7ae";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cell.x, cell.y, 20, 20);
+
+        ctx.fillStyle = "#713f12";
+        ctx.font = "bold 15px Arial";
+        ctx.fillText("E", cell.x + 5, cell.y + 15);
+    }
+}
+
+function drawTerminal() {
+    const terminal = currentLevel.terminal;
+
+    ctx.fillStyle = terminalUnlocked ? "#16a34a" : "#dc2626";
+    ctx.fillRect(
+        terminal.x,
+        terminal.y,
+        terminal.width,
+        terminal.height
+    );
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+        terminal.x,
+        terminal.y,
+        terminal.width,
+        terminal.height
+    );
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px Arial";
+    ctx.fillText("TERMINAL", terminal.x - 5, terminal.y - 8);
+}
+
+function drawExit() {
+    const exit = currentLevel.exit;
+
+    ctx.fillStyle = terminalUnlocked ? "#22c55e" : "#991b1b";
+    ctx.fillRect(
+        exit.x,
+        exit.y,
+        exit.width,
+        exit.height
+    );
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+        exit.x,
+        exit.y,
+        exit.width,
+        exit.height
+    );
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Arial";
+    ctx.fillText(
+        terminalUnlocked ? "OPEN" : "LOCK",
+        exit.x + 5,
+        exit.y + 25
+    );
+}
+
 function drawPlayer() {
+    // Blue player
     ctx.fillStyle = player.color;
     ctx.fillRect(
         player.x,
@@ -92,7 +321,8 @@ function drawPlayer() {
         player.height
     );
 
-    ctx.strokeStyle = "white";
+    // Player outline
+    ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
     ctx.strokeRect(
         player.x,
@@ -102,369 +332,269 @@ function drawPlayer() {
     );
 }
 
-function drawObstacles() {
-    ctx.fillStyle = "gray";
+function drawGame() {
+    drawBackground();
+    drawObstacles();
+    drawEnergyCells();
+    drawTerminal();
+    drawExit();
 
-    for (let obstacle of obstacles) {
-        ctx.fillRect(
-            obstacle.x,
-            obstacle.y,
-            obstacle.width,
-            obstacle.height
-        );
-    }
-}
-function drawWaste() {
-    ctx.fillStyle = "orange";
-
-    for (let waste of wasteItems) {
-        ctx.fillRect(
-            waste.x,
-            waste.y,
-            waste.width,
-            waste.height
-        );
-    }
+    // Draw player last so the player stays visible
+    drawPlayer();
 }
 
-function drawEquationTerminal() {
-    ctx.fillStyle = "yellow";
-    ctx.fillRect(
-        equationTerminal.x,
-        equationTerminal.y,
-        equationTerminal.width,
-        equationTerminal.height
-    );
-
-    ctx.fillStyle = "black";
-    ctx.font = "20px Arial";
-    ctx.fillText(
-        "?",
-        equationTerminal.x + 17,
-        equationTerminal.y + 32
-    );
-}
-
-function drawExitDoor() {
-    if (exitUnlocked) {
-        ctx.fillStyle = "green";
-    } else {
-        ctx.fillStyle = "red";
-    }
-
-    ctx.fillRect(
-        exitDoor.x,
-        exitDoor.y,
-        exitDoor.width,
-        exitDoor.height
-    );
-
-    ctx.fillStyle = "white";
-    ctx.font = "14px Arial";
-    ctx.fillText(
-        "EXIT",
-        exitDoor.x - 2,
-        exitDoor.y - 8
-    );
-}
-
-function isColliding(a, b) {
-    return (
-        a.x < b.x + b.width &&
-        a.x + a.width > b.x &&
-        a.y < b.y + b.height &&
-        a.y + a.height > b.y
-    );
-}
-
-function movePlayer() {
-    let oldX = player.x;
-    let oldY = player.y;
-
-    let moveX = 0;
-    let moveY = 0;
-
-    if (keys["ArrowUp"] || keys["w"] || keys["W"]) {
-        moveY = -1;
-    }
-
-    if (keys["ArrowDown"] || keys["s"] || keys["S"]) {
-        moveY = 1;
-    }
-
-    if (keys["ArrowLeft"] || keys["a"] || keys["A"]) {
-        moveX = -1;
-    }
-
-    if (keys["ArrowRight"] || keys["d"] || keys["D"]) {
-        moveX = 1;
-    }
-
-    if (moveX !== 0 && moveY !== 0) {
-        moveX *= 0.707;
-        moveY *= 0.707;
-    }
-
-    player.x += moveX * player.speed;
-    player.y += moveY * player.speed;
-
-    // Canvas boundary
-    if (player.x < 0) {
-        player.x = 0;
-    }
-
-    if (player.y < 0) {
-        player.y = 0;
-    }
-
-    if (player.x + player.width > canvas.width) {
-        player.x = canvas.width - player.width;
-    }
-
-    if (player.y + player.height > canvas.height) {
-        player.y = canvas.height - player.height;
-    }
-
-    // Obstacle collision
-    for (let obstacle of obstacles) {
-        if (isColliding(player, obstacle)) {
-            player.x = oldX;
-            player.y = oldY;
-            break;
-        }
-    }
-
-    // Terminal touch message
-    if (isColliding(player, equationTerminal)) {
-        messageElement.textContent =
-            "Enter the answer to unlock the exit!";
-    }
-
-    // Exit collision
-    if (isColliding(player, exitDoor) && exitUnlocked) {
-        if (currentLevel === 1) {
-            startLevel2();
-        } else {
-            winGame();
-        }
-    }
-}
-function collectWaste() {
-    for (let i = wasteItems.length - 1; i >= 0; i--) {
-        if (isColliding(player, wasteItems[i])) {
-            wasteItems.splice(i, 1);
-
-            score += 10;
-            scoreElement.textContent = score;
-
-            messageElement.textContent = "Waste collected! +10 points";
-        }
-    }
-}
-
-function startLevel2() {
-    currentLevel = 2;
-    levelElement.textContent = currentLevel;
-
-    exitUnlocked = false;
-    answerCorrect = false;
-
-    correctAnswer = 12;
-
-    player.x = 50;
-    player.y = 50;
-
-    equationTerminal.x = 500;
-    equationTerminal.y = 300;
-
-    exitDoor.x = canvas.width - 70;
-    exitDoor.y = 50;
-
-    obstacles = [
-        { x: 150, y: 150, width: 40, height: 150 },
-        { x: 300, y: 80, width: 100, height: 40 },
-        { x: 450, y: 200, width: 40, height: 150 },
-        { x: 550, y: 100, width: 40, height: 100 }
-    ];
-
-    timeLeft = 60;
+function updateHUD() {
     timerElement.textContent = timeLeft;
-
-    clearInterval(timerInterval);
-    startTimer();
-
-    messageElement.textContent =
-        "Level 2! Solve 6 + 6 = ?";
-}
-
-function winGame() {
-    gameWon = true;
-    gameOver = true;
-
-    score += 200;
+    livesElement.textContent = lives;
+    levelElement.textContent = level;
     scoreElement.textContent = score;
+    wasteCountElement.textContent = wasteCount;
+}
+function isPlayerNearTerminal() {
+    const terminal = currentLevel.terminal;
 
-    messageElement.textContent =
-        "You Win! All levels completed!";
+    const playerCenterX = player.x + player.width / 2;
+    const playerCenterY = player.y + player.height / 2;
+
+    const terminalCenterX = terminal.x + terminal.width / 2;
+    const terminalCenterY = terminal.y + terminal.height / 2;
+
+    const distanceX = playerCenterX - terminalCenterX;
+    const distanceY = playerCenterY - terminalCenterY;
+
+    const distance = Math.sqrt(
+        distanceX * distanceX + distanceY * distanceY
+    );
+
+    return distance < 90;
 }
 
-function startTimer() {
-    timerInterval = setInterval(function () {
-        if (gameOver) {
-            clearInterval(timerInterval);
+function checkTerminalProximity() {
+    if (!gameRunning || terminalUnlocked) return;
+
+    if (isPlayerNearTerminal()) {
+        const collectedCount = currentLevel.energyCells.filter(
+            cell => cell.collected
+        ).length;
+
+        if (collectedCount < currentLevel.energyCells.length) {
+            messageElement.textContent =
+                "Collect all energy cells before solving!";
+        } else {
+            messageElement.textContent =
+                "Equation: " + currentLevel.question +
+                " = ? Enter your answer!";
+        }
+    }
+}
+
+submitBtn.addEventListener("click", function () {
+    if (!gameRunning) return;
+
+    if (terminalUnlocked) {
+        messageElement.textContent = "Terminal already unlocked!";
+        return;
+    }
+
+    if (!isPlayerNearTerminal()) {
+        messageElement.textContent =
+            "Move near the terminal to answer!";
+        return;
+    }
+
+    const collectedCount = currentLevel.energyCells.filter(
+        cell => cell.collected
+    ).length;
+
+    if (collectedCount < currentLevel.energyCells.length) {
+        messageElement.textContent =
+            "Collect all energy cells first!";
+        return;
+    }
+
+    const userAnswer = answerInput.value.trim();
+
+    if (userAnswer === "") {
+        messageElement.textContent = "Enter your answer!";
+        return;
+    }
+
+    if (Number(userAnswer) === currentLevel.answer) {
+        terminalUnlocked = true;
+        score += 50;
+
+        messageElement.textContent =
+            "Correct answer! Exit unlocked!";
+
+        updateHUD();
+        answerInput.value = "";
+    } else {
+        lives--;
+
+        messageElement.textContent =
+            "Wrong answer! You lost 1 life.";
+
+        updateHUD();
+        answerInput.value = "";
+
+        if (lives <= 0) {
+            endGame(false);
+        }
+    }
+});
+
+// Press Enter to submit the answer
+answerInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        submitBtn.click();
+    }
+});
+let timerInterval;
+
+function checkExit() {
+    if (!gameRunning) return;
+
+    const exit = currentLevel.exit;
+
+    if (isColliding(player, exit)) {
+        if (!terminalUnlocked) {
+            messageElement.textContent =
+                "Solve the equation to unlock the exit!";
             return;
         }
 
+        if (level === 1) {
+            // Move to Level 2
+            level = 2;
+            currentLevel = levels[level];
+
+            player.x = currentLevel.playerStart.x;
+            player.y = currentLevel.playerStart.y;
+
+            terminalUnlocked = false;
+
+            messageElement.textContent =
+                "Level 2! Collect energy cells and solve the equation.";
+
+            updateHUD();
+        } else {
+            // Level 2 completed
+            score += 100;
+            updateHUD();
+            endGame(true);
+        }
+    }
+}
+
+function endGame(won) {
+    gameRunning = false;
+
+    if (won) {
+        gameWon = true;
+        gameOver = false;
+        messageElement.textContent =
+            "You escaped! You won Equation Escape!";
+    } else {
+        gameOver = true;
+        gameWon = false;
+        messageElement.textContent =
+            "Game Over! Press Restart to play again.";
+    }
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(function () {
+        if (!gameRunning) return;
+
         timeLeft--;
-        timerElement.textContent = timeLeft;
+
+        updateHUD();
 
         if (timeLeft <= 0) {
-            endGame("Time's up! Game Over!");
+            timeLeft = 0;
+            updateHUD();
+            endGame(false);
         }
     }, 1000);
 }
 
-function endGame(text) {
-    gameOver = true;
-    clearInterval(timerInterval);
-    messageElement.textContent = text;
-}
+function resetGame() {
+    level = 1;
+    score = 0;
+    lives = 3;
+    timeLeft = 60;
+    wasteCount = 0;
 
-function drawGame() {
-    drawBackground();
-    drawObstacles();
-    drawWaste();
-    drawEquationTerminal();
-    drawExitDoor();
+    gameRunning = true;
+    gameWon = false;
+    gameOver = false;
+    terminalUnlocked = false;
 
-    if (!gameOver) {
-        movePlayer();
-        collectWaste();
-    }
+    currentLevel = levels[level];
 
-    drawPlayer();
+    player.x = currentLevel.playerStart.x;
+    player.y = currentLevel.playerStart.y;
 
-    if (gameOver) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = "white";
-        ctx.font = "30px Arial";
-        ctx.textAlign = "center";
-
-        if (gameWon) {
-            ctx.fillText(
-                "YOU WIN!",
-                canvas.width / 2,
-                canvas.height / 2
-            );
-        } else {
-            ctx.fillText(
-                "GAME OVER",
-                canvas.width / 2,
-                canvas.height / 2
-            );
-        }
-
-        ctx.textAlign = "left";
-    }
-
-    requestAnimationFrame(drawGame);
-}
-
-document.addEventListener("keydown", function (event) {
-    keys[event.key] = true;
-
-    if (
-        event.key === "ArrowUp" ||
-        event.key === "ArrowDown" ||
-        event.key === "ArrowLeft" ||
-        event.key === "ArrowRight" ||
-        event.key === " "
-    ) {
-        event.preventDefault();
-    }
-});
-
-document.addEventListener("keyup", function (event) {
-    keys[event.key] = false;
-});
-
-submitBtn.addEventListener("click", function () {
-    if (gameOver) {
-        return;
-    }
-
-    let answer = Number(answerInput.value);
-
-    if (answer === correctAnswer) {
-        answerCorrect = true;
-        exitUnlocked = true;
-
-        score += 100;
-        scoreElement.textContent = score;
-
-        messageElement.textContent =
-            "Correct answer! Exit is unlocked!";
-    } else {
-        lives--;
-        livesElement.textContent = lives;
-
-        messageElement.textContent =
-            "Wrong answer! Try again.";
-
-        if (lives <= 0) {
-            endGame("No lives left! Game Over!");
+    // Reset collected energy cells
+    for (const levelData of Object.values(levels)) {
+        for (const cell of levelData.energyCells) {
+            cell.collected = false;
         }
     }
 
     answerInput.value = "";
-});
+    messageElement.textContent =
+        "Collect all energy cells and solve the equation!";
+
+    updateHUD();
+    startTimer();
+}
 
 restartBtn.addEventListener("click", function () {
-    clearInterval(timerInterval);
-
-    timeLeft = 60;
-    lives = 3;
-    score = 0;
-    currentLevel = 1;
-
-    gameOver = false;
-    gameWon = false;
-    exitUnlocked = false;
-    answerCorrect = false;
-
-    correctAnswer = 5;
-
-    player.x = 50;
-    player.y = 50;
-
-    equationTerminal.x = 600;
-    equationTerminal.y = 300;
-
-    exitDoor.x = canvas.width - 70;
-    exitDoor.y = 50;
-
-    obstacles = [
-        { x: 200, y: 100, width: 40, height: 100 },
-        { x: 350, y: 250, width: 100, height: 40 },
-        { x: 500, y: 100, width: 40, height: 120 }
-    ];
-    wasteItems = [
-    { x: 150, y: 50, width: 20, height: 20 },
-    { x: 300, y: 180, width: 20, height: 20 },
-    { x: 550, y: 250, width: 20, height: 20 }
-];
-
-    timerElement.textContent = timeLeft;
-    livesElement.textContent = lives;
-    scoreElement.textContent = score;
-    levelElement.textContent = currentLevel;
-
-    messageElement.textContent = "Game restarted!";
-
-    startTimer();
+    resetGame();
 });
 
+function gameLoop() {
+    if (gameRunning) {
+        movePlayer();
+        collectEnergyCells();
+        checkTerminalProximity();
+        checkExit();
+    }
+
+    drawGame();
+
+    if (gameOver || gameWon) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = gameWon ? "#22c55e" : "#ef4444";
+        ctx.font = "bold 36px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            gameWon ? "YOU WIN!" : "GAME OVER",
+            canvas.width / 2,
+            canvas.height / 2
+        );
+
+        ctx.font = "20px Arial";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(
+            "Press Restart to play again",
+            canvas.width / 2,
+            canvas.height / 2 + 45
+        );
+
+        ctx.textAlign = "left";
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+// Start the game
+updateHUD();
 startTimer();
-drawGame();
+gameLoop();
