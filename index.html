@@ -2,13 +2,55 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Equation Escape</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <h1>Equation Escape</h1>
+    <div class="game-container">
 
-    <p>Solve equations. Unlock doors. Escape!</p>
+        <h1>Equation Escape</h1>
+
+        <div class="game-hud">
+            <div class="hud-item">
+                <span>Score</span>
+                <span id="score">0</span>
+            </div>
+
+            <div class="hud-item">
+                <span>Timer</span>
+                <span id="timer">60</span>
+            </div>
+
+            <div class="hud-item">
+                <span>Energy</span>
+                <span id="energy">100</span>
+            </div>
+        </div>
+
+        <div class="equation-panel">
+            <h2>Solve the Equation</h2>
+            <p id="equation">2x + 4 = 14</p>
+
+            <input
+                type="number"
+                id="answerInput"
+                placeholder="Enter your answer"
+            >
+
+            <button id="submitBtn">Submit Answer</button>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+        <p id="message">Solve the equation and escape!</p>
+
+        <button id="restartBtn">Restart Game</button>
+
+    </div>
+
+    <script src="game.js"></script>
 
 </body>
 </html>
