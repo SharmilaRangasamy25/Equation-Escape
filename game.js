@@ -1,6 +1,7 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+// Player
 const player = {
     x: 50,
     y: 50,
@@ -10,18 +11,31 @@ const player = {
     speed: 5
 };
 
-// Obstacles code inga add pannanum
+// Obstacles
 const obstacles = [
     { x: 180, y: 120, width: 100, height: 40 },
     { x: 350, y: 250, width: 60, height: 120 },
     { x: 550, y: 100, width: 120, height: 50 }
 ];
 
+// Equation terminal
+const equationTerminal = {
+    x: 650,
+    y: 350,
+    width: 50,
+    height: 50,
+    color: "#facc15"
+};
+
 // Keyboard controls
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
     keys[event.key.toLowerCase()] = true;
+
+    if (event.key.startsWith("Arrow")) {
+        event.preventDefault();
+    }
 });
 
 document.addEventListener("keyup", function(event) {
@@ -37,6 +51,57 @@ function drawPlayer() {
         player.y,
         player.width,
         player.height
+    );
+}
+
+// Draw obstacles
+function drawObstacles() {
+    ctx.fillStyle = "#64748b";
+
+    for (let obstacle of obstacles) {
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+    }
+}
+
+// Check collision with obstacles
+function isColliding(x, y) {
+    for (let obstacle of obstacles) {
+        if (
+            x < obstacle.x + obstacle.width &&
+            x + player.width > obstacle.x &&
+            y < obstacle.y + obstacle.height &&
+            y + player.height > obstacle.y
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Draw equation terminal
+function drawEquationTerminal() {
+    ctx.fillStyle = equationTerminal.color;
+
+    ctx.fillRect(
+        equationTerminal.x,
+        equationTerminal.y,
+        equationTerminal.width,
+        equationTerminal.height
+    );
+
+    ctx.fillStyle = "#000000";
+    ctx.font = "20px Arial";
+
+    ctx.fillText(
+        "?",
+        equationTerminal.x + 17,
+        equationTerminal.y + 32
     );
 }
 
@@ -67,11 +132,10 @@ function movePlayer() {
         dy *= 0.7071;
     }
 
-    // Calculate next position
     let nextX = player.x + dx * player.speed;
     let nextY = player.y + dy * player.speed;
 
-    // Keep player inside canvas
+    // Canvas boundaries
     if (nextX < 0) {
         nextX = 0;
     }
@@ -88,19 +152,18 @@ function movePlayer() {
         nextY = canvas.height - player.height;
     }
 
-    // Move only if no obstacle collision
+    // Move if no obstacle collision
     if (!isColliding(nextX, nextY)) {
         player.x = nextX;
         player.y = nextY;
     }
 }
 
-// Draw game screen
-function drawGame() {
-    // Draw game background
+// Draw game background and grid
+function drawBackground() {
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // Draw game grid
+
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = 1;
 
@@ -119,65 +182,63 @@ function drawGame() {
         ctx.lineTo(canvas.width, y);
         ctx.stroke();
     }
-
-    drawObstacles();
-    const equationTerminal = {
-    x: 650,
-    y: 350,
-    width: 50,
-    height: 50,
-    color: "#facc15"
-};
-
-// Draw equation terminal
-function drawEquationTerminal() {
-    ctx.fillStyle = equationTerminal.color;
-
-    ctx.fillRect(
-        equationTerminal.x,
-        equationTerminal.y,
-        equationTerminal.width,
-        equationTerminal.height
-    );
-
-    ctx.fillStyle = "#000000";
-    ctx.font = "20px Arial";
-
-    ctx.fillText(
-        "?",
-        equationTerminal.x + 17,
-        equationTerminal.y + 32
-    );
 }
 
-// Draw game screen
+// Game loop
 function drawGame() {
-    // Background
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Existing grid code inga irukkanum
-
+    drawBackground();
     drawObstacles();
-
-    // Draw equation terminal
     drawEquationTerminal();
 
-    // Move and draw player
     movePlayer();
     drawPlayer();
 
     requestAnimationFrame(drawGame);
 }
 
-// Start the game
-drawGame();
+// Answer validation
+const answerInput = document.getElementById("answerInput");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+const scoreDisplay = document.getElementById("score");
 
-    movePlayer();
-    drawPlayer();
+const correctAnswer = 5;
+let answerCorrect = false;
 
-    requestAnimationFrame(drawGame);
-}
+submitBtn.addEventListener("click", function() {
+    const userAnswer = Number(answerInput.value);
 
-// Start the game
+    if (answerInput.value.trim() === "") {
+        message.textContent = "Please enter your answer!";
+        message.style.color = "white";
+    } else if (userAnswer === correctAnswer) {
+        message.textContent = "Correct answer! Exit unlocked!";
+        message.style.color = "green";
+
+        if (!answerCorrect) {
+            scoreDisplay.textContent = "100";
+            answerCorrect = true;
+        }
+    } else {
+        message.textContent = "Wrong answer! Try again.";
+        message.style.color = "red";
+    }
+});
+
+// Restart game
+const restartBtn = document.getElementById("restartBtn");
+
+restartBtn.addEventListener("click", function() {
+    player.x = 50;
+    player.y = 50;
+
+    answerInput.value = "";
+    message.textContent = "Solve the equation and escape!";
+    message.style.color = "white";
+
+    scoreDisplay.textContent = "0";
+    answerCorrect = false;
+});
+
+// Start game
 drawGame();
