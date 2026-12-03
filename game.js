@@ -244,6 +244,16 @@ function drawGame() {
     movePlayer();
     drawPlayer();
 
+    if (gameOver) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "red";
+    ctx.font = "bold 40px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2);
+}
     requestAnimationFrame(drawGame);
 }
 
