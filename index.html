@@ -1,59 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Equation Escape</title>
+
+    <title>Equation Escape Game</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="game-container">
 
         <h1>Equation Escape</h1>
 
-        <div class="game-hud">
-            <div class="hud-item">
-                <span>Score</span>
-                <span id="score">0</span>
-                <p>Lives: <span id="lives">3</span></p>
-            </div>
+        <p class="instructions">
+            Collect waste, solve equations, and escape!
+        </p>
 
-            <p>Level: <span id="level">1</span></p>
+        <!-- Game Information -->
+        <div class="game-info">
 
-            <div class="hud-item">
-                <span>Timer</span>
+            <p>
+                Timer:
                 <span id="timer">60</span>
-            </div>
+            </p>
 
-            <div class="hud-item">
-                <span>Energy</span>
-                <span id="energy">100</span>
-            </div>
+            <p>
+                Lives:
+                <span id="lives">3</span>
+            </p>
+
+            <p>
+                Level:
+                <span id="level">1</span>
+            </p>
+
+            <p>
+                Score:
+                <span id="score">0</span>
+            </p>
+
+            <p>
+                Waste:
+                <span id="wasteCount">0</span> / 3
+            </p>
+
         </div>
 
-        <div class="equation-panel">
+        <!-- Game Canvas -->
+        <canvas
+            id="gameCanvas"
+            width="700"
+            height="450">
+        </canvas>
+
+        <!-- Equation Answer -->
+        <div class="answer-section">
+
             <h2>Solve the Equation</h2>
-            <p id="equation">2x + 4 = 14</p>
 
             <input
                 type="number"
                 id="answerInput"
-                placeholder="Enter your answer"
-            >
+                placeholder="Enter your answer">
 
-            <button id="submitBtn">Submit Answer</button>
+            <button id="submitBtn">
+                Submit
+            </button>
+
         </div>
 
-        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <!-- Game Message -->
+        <p id="message">
+            Move using Arrow Keys or WASD.
+        </p>
 
-        <p id="message">Solve the equation and escape!</p>
-
-        <button id="restartBtn">Restart Game</button>
+        <!-- Restart Button -->
+        <button id="restartBtn">
+            Restart Game
+        </button>
 
     </div>
 
+    <!-- JavaScript Game File -->
     <script src="game.js"></script>
 
 </body>
+
 </html>
