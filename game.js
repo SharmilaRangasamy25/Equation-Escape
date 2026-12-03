@@ -15,6 +15,8 @@ let timerInterval;
 let gameOver = false;
 let answerCorrect = false;
 let lives = 3;
+let exitUnlocked=false;
+let gameWon=false;
 let score = 0;
 
 const correctAnswer = 5;
@@ -138,6 +140,35 @@ function drawEquationTerminal() {
         "?",
         equationTerminal.x + equationTerminal.width / 2,
         equationTerminal.y + 33
+    );
+
+    ctx.textAlign = "left";
+}
+function drawExitDoor() {
+    const exitDoor = {
+        x: canvas.width - 70,
+        y: 50,
+        width: 40,
+        height: 60
+    };
+
+    ctx.fillStyle = exitUnlocked ? "green" : "red";
+
+    ctx.fillRect(
+        exitDoor.x,
+        exitDoor.y,
+        exitDoor.width,
+        exitDoor.height
+    );
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "EXIT",
+        exitDoor.x + exitDoor.width / 2,
+        exitDoor.y - 10
     );
 
     ctx.textAlign = "left";
