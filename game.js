@@ -1,3 +1,8 @@
+const timerElement = document.getElementById("timer");
+
+let timeLeft = 60;
+let timerInterval;
+let gameOver = false;
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -107,6 +112,9 @@ function drawEquationTerminal() {
 
 // Move player
 function movePlayer() {
+    if (gameOver || answerCorrect) {
+        return;
+    }
     let dx = 0;
     let dy = 0;
 
@@ -184,6 +192,32 @@ function drawBackground() {
     }
 }
 
+function startTimer() {
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(function () {
+        if (gameOver || answerCorrect) {
+            clearInterval(timerInterval);
+            return;
+        }
+
+        timeLeft--;
+
+        timerElement.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            timeLeft = 0;
+            timerElement.textContent = 0;
+
+            gameOver = true;
+
+            message.textContent = "Time's up! Game Over";
+            message.style.color = "red";
+
+            clearInterval(timerInterval);
+        }
+    }, 1000);
+}
 // Game loop
 function drawGame() {
     drawBackground();
@@ -212,6 +246,8 @@ submitBtn.addEventListener("click", function() {
         message.textContent = "Please enter your answer!";
         message.style.color = "white";
     } else if (userAnswer === correctAnswer) {
+        gameOver=true;
+        clearInterval(timerInterval);
         message.textContent = "Correct answer! Exit unlocked!";
         message.style.color = "green";
 
@@ -241,4 +277,5 @@ restartBtn.addEventListener("click", function() {
 });
 
 // Start game
+startTimer();
 drawGame();
