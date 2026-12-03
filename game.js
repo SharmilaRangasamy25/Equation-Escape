@@ -87,6 +87,25 @@ function drawGame() {
     // Draw game background
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Draw game grid
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+
+    // Vertical grid lines
+    for (let x = 0; x <= canvas.width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+
+    // Horizontal grid lines
+    for (let y = 0; y <= canvas.height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
 
     movePlayer();
     drawPlayer();
