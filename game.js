@@ -36,21 +36,33 @@ function drawPlayer() {
 
 // Move player
 function movePlayer() {
+    let dx = 0;
+    let dy = 0;
+
     if (keys["arrowup"] || keys["w"]) {
-        player.y -= player.speed;
+        dy -= 1;
     }
 
     if (keys["arrowdown"] || keys["s"]) {
-        player.y += player.speed;
+        dy += 1;
     }
 
     if (keys["arrowleft"] || keys["a"]) {
-        player.x -= player.speed;
+        dx -= 1;
     }
 
     if (keys["arrowright"] || keys["d"]) {
-        player.x += player.speed;
+        dx += 1;
     }
+
+    // Normalize diagonal movement
+    if (dx !== 0 && dy !== 0) {
+        dx *= 0.7071;
+        dy *= 0.7071;
+    }
+
+    player.x += dx * player.speed;
+    player.y += dy * player.speed;
 
     // Keep player inside the canvas
     if (player.x < 0) {
