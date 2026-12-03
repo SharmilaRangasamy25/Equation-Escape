@@ -18,6 +18,7 @@ let answerCorrect = false;
 let exitUnlocked = false;
 let gameWon = false;
 
+
 let lives = 3;
 let score = 0;
 
@@ -436,12 +437,14 @@ submitBtn.addEventListener("click", function() {
     const userAnswer = Number(answerInput.value);
 
     if (userAnswer === correctAnswer) {
-        answerCorrect = true;
-        exitUnlocked = true;
+    answerCorrect = true;
+    exitUnlocked = true;
 
-        message.textContent = "Exit door unlocked! Reach the green door!";
-        message.style.color = "lime";
-    } else {
+    message.textContent = "Level 1 complete! Exit door unlocked!";
+    message.style.color = "lime";
+}
+    
+    else {
         message.textContent = "Wrong answer! Try again.";
         message.style.color = "red";
     }
