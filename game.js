@@ -205,6 +205,10 @@ function movePlayer() {
 
     player.x = nextX;
     player.y = nextY;
+    if (isNearTerminal()) {
+    message.textContent = "Terminal reached! Enter your answer.";
+    message.style.color = "yellow";
+}
 }
 
 // Draw background and grid
