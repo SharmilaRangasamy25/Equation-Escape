@@ -22,7 +22,8 @@ let lives = 3;
 let score = 0;
 
 const correctAnswer = 5;
-
+let currentLevel=1;
+let level2Started=false;
 // Player
 const player = {
     x: 50,
