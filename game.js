@@ -167,6 +167,18 @@ function movePlayer() {
 
     // Move if no obstacle collision
     if (!isColliding(nextX, nextY)) {
+        if (isColliding()) {
+            lives--;
+
+livesElement.textContent = lives;
+
+if (lives <= 0) {
+    gameOver = true;
+    clearInterval(timerInterval);
+
+    message.textContent = "Game Over! No lives left";
+    message.style.color = "red";
+}
         player.x = nextX;
         player.y = nextY;
     }
