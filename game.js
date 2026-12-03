@@ -121,6 +121,57 @@ function drawGame() {
     }
 
     drawObstacles();
+    const equationTerminal = {
+    x: 650,
+    y: 350,
+    width: 50,
+    height: 50,
+    color: "#facc15"
+};
+
+// Draw equation terminal
+function drawEquationTerminal() {
+    ctx.fillStyle = equationTerminal.color;
+
+    ctx.fillRect(
+        equationTerminal.x,
+        equationTerminal.y,
+        equationTerminal.width,
+        equationTerminal.height
+    );
+
+    ctx.fillStyle = "#000000";
+    ctx.font = "20px Arial";
+
+    ctx.fillText(
+        "?",
+        equationTerminal.x + 17,
+        equationTerminal.y + 32
+    );
+}
+
+// Draw game screen
+function drawGame() {
+    // Background
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Existing grid code inga irukkanum
+
+    drawObstacles();
+
+    // Draw equation terminal
+    drawEquationTerminal();
+
+    // Move and draw player
+    movePlayer();
+    drawPlayer();
+
+    requestAnimationFrame(drawGame);
+}
+
+// Start the game
+drawGame();
 
     movePlayer();
     drawPlayer();
