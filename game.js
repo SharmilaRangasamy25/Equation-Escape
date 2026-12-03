@@ -1,7 +1,6 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Player character
 const player = {
     x: 50,
     y: 50,
@@ -10,6 +9,13 @@ const player = {
     color: "blue",
     speed: 5
 };
+
+// Obstacles code inga add pannanum
+const obstacles = [
+    { x: 180, y: 120, width: 100, height: 40 },
+    { x: 350, y: 250, width: 60, height: 120 },
+    { x: 550, y: 100, width: 120, height: 50 }
+];
 
 // Keyboard controls
 const keys = {};
@@ -61,24 +67,31 @@ function movePlayer() {
         dy *= 0.7071;
     }
 
-    player.x += dx * player.speed;
-    player.y += dy * player.speed;
+    // Calculate next position
+    let nextX = player.x + dx * player.speed;
+    let nextY = player.y + dy * player.speed;
 
-    // Keep player inside the canvas
-    if (player.x < 0) {
-        player.x = 0;
+    // Keep player inside canvas
+    if (nextX < 0) {
+        nextX = 0;
     }
 
-    if (player.y < 0) {
-        player.y = 0;
+    if (nextY < 0) {
+        nextY = 0;
     }
 
-    if (player.x + player.width > canvas.width) {
-        player.x = canvas.width - player.width;
+    if (nextX + player.width > canvas.width) {
+        nextX = canvas.width - player.width;
     }
 
-    if (player.y + player.height > canvas.height) {
-        player.y = canvas.height - player.height;
+    if (nextY + player.height > canvas.height) {
+        nextY = canvas.height - player.height;
+    }
+
+    // Move only if no obstacle collision
+    if (!isColliding(nextX, nextY)) {
+        player.x = nextX;
+        player.y = nextY;
     }
 }
 
@@ -106,6 +119,8 @@ function drawGame() {
         ctx.lineTo(canvas.width, y);
         ctx.stroke();
     }
+
+    drawObstacles();
 
     movePlayer();
     drawPlayer();
