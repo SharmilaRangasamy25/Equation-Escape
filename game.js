@@ -1,15 +1,22 @@
-const timerElement = document.getElementById("timer");
-
-let timeLeft = 60;
-let timerInterval;
-let gameOver = false;
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const timerElement = document.getElementById("timer");
+const livesElement = document.getElementById("lives");
+const answerInput = document.getElementById("answerInput");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+const scoreDisplay = document.getElementById("score");
+const restartBtn = document.getElementById("restartBtn");
 
+// Game variables
+let timeLeft = 60;
+let timerInterval;
+let gameOver = false;
+let answerCorrect = false;
 let lives = 3;
 
-const livesElement = document.getElementById("lives");
+const correctAnswer = 5;
 
 // Player
 const player = {
@@ -120,6 +127,7 @@ function movePlayer() {
     if (gameOver || answerCorrect) {
         return;
     }
+
     let dx = 0;
     let dy = 0;
 
@@ -165,26 +173,33 @@ function movePlayer() {
         nextY = canvas.height - player.height;
     }
 
-    // Move if no obstacle collision
-    if (!isColliding(nextX, nextY)) {
-        if (isColliding()) {
-            lives--;
+    // Obstacle collision
+    if (isColliding(nextX, nextY)) {
+        lives--;
+        livesElement.textContent = lives;
 
-livesElement.textContent = lives;
+        message.textContent = "You hit an obstacle!";
+        message.style.color = "red";
 
-if (lives <= 0) {
-    gameOver = true;
-    clearInterval(timerInterval);
+        // Return player to starting position
+        player.x = 50;
+        player.y = 50;
 
-    message.textContent = "Game Over! No lives left";
-    message.style.color = "red";
-}
-        player.x = nextX;
-        player.y = nextY;
+        if (lives <= 0) {
+            gameOver = true;
+            clearInterval(timerInterval);
+
+            message.textContent = "Game Over! No lives left";
+        }
+
+        return;
     }
+
+    player.x = nextX;
+    player.y = nextY;
 }
 
-// Draw game background and grid
+// Draw background and grid
 function drawBackground() {
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -209,10 +224,11 @@ function drawBackground() {
     }
 }
 
+// Start timer
 function startTimer() {
     clearInterval(timerInterval);
 
-    timerInterval = setInterval(function () {
+    timerInterval = setInterval(function() {
         if (gameOver || answerCorrect) {
             clearInterval(timerInterval);
             return;
@@ -235,7 +251,8 @@ function startTimer() {
         }
     }, 1000);
 }
-// Game loop
+
+// Draw game
 function drawGame() {
     drawBackground();
     drawObstacles();
@@ -244,37 +261,41 @@ function drawGame() {
     movePlayer();
     drawPlayer();
 
+    // Game over screen
     if (gameOver) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "red";
-    ctx.font = "bold 40px Arial";
-    ctx.textAlign = "center";
+        ctx.fillStyle = "red";
+        ctx.font = "bold 40px Arial";
+        ctx.textAlign = "center";
 
-    ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2);
-}
+        ctx.fillText(
+            "GAME OVER",
+            canvas.width / 2,
+            canvas.height / 2
+        );
+
+        ctx.textAlign = "left";
+    }
+
     requestAnimationFrame(drawGame);
 }
 
-// Answer validation
-const answerInput = document.getElementById("answerInput");
-const submitBtn = document.getElementById("submitBtn");
-const message = document.getElementById("message");
-const scoreDisplay = document.getElementById("score");
-
-const correctAnswer = 5;
-let answerCorrect = false;
-
+// Submit answer
 submitBtn.addEventListener("click", function() {
+    if (gameOver || answerCorrect) {
+        return;
+    }
+
     const userAnswer = Number(answerInput.value);
 
     if (answerInput.value.trim() === "") {
         message.textContent = "Please enter your answer!";
         message.style.color = "white";
     } else if (userAnswer === correctAnswer) {
-        gameOver=true;
         clearInterval(timerInterval);
+
         message.textContent = "Correct answer! Exit unlocked!";
         message.style.color = "green";
 
@@ -289,11 +310,10 @@ submitBtn.addEventListener("click", function() {
 });
 
 // Restart game
-const restartBtn = document.getElementById("restartBtn");
-
 restartBtn.addEventListener("click", function() {
     lives = 3;
-livesElement.textContent = lives;
+    livesElement.textContent = lives;
+
     timeLeft = 60;
     timerElement.textContent = timeLeft;
 
@@ -301,18 +321,23 @@ livesElement.textContent = lives;
     answerCorrect = false;
 
     clearInterval(timerInterval);
-    startTimer();
+
     player.x = 50;
     player.y = 50;
 
     answerInput.value = "";
+
     message.textContent = "Solve the equation and escape!";
     message.style.color = "white";
 
     scoreDisplay.textContent = "0";
-    answerCorrect = false;
+
+    startTimer();
 });
 
 // Start game
+timerElement.textContent = timeLeft;
+livesElement.textContent = lives;
+
 startTimer();
 drawGame();
