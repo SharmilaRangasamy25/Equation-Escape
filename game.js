@@ -84,7 +84,9 @@ function movePlayer() {
 
 // Draw game screen
 function drawGame() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Draw game background
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     movePlayer();
     drawPlayer();
