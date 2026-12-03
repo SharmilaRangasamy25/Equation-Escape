@@ -55,6 +55,11 @@ let obstacles = [
     { x: 350, y: 250, width: 100, height: 40 },
     { x: 500, y: 100, width: 40, height: 120 }
 ];
+let wasteItems = [
+    { x: 150, y: 50, width: 20, height: 20 },
+    { x: 300, y: 180, width: 20, height: 20 },
+    { x: 550, y: 250, width: 20, height: 20 }
+];
 
 function drawBackground() {
     ctx.fillStyle = "#0f172a";
@@ -106,6 +111,18 @@ function drawObstacles() {
             obstacle.y,
             obstacle.width,
             obstacle.height
+        );
+    }
+}
+function drawWaste() {
+    ctx.fillStyle = "orange";
+
+    for (let waste of wasteItems) {
+        ctx.fillRect(
+            waste.x,
+            waste.y,
+            waste.width,
+            waste.height
         );
     }
 }
@@ -232,6 +249,18 @@ function movePlayer() {
         }
     }
 }
+function collectWaste() {
+    for (let i = wasteItems.length - 1; i >= 0; i--) {
+        if (isColliding(player, wasteItems[i])) {
+            wasteItems.splice(i, 1);
+
+            score += 10;
+            scoreElement.textContent = score;
+
+            messageElement.textContent = "Waste collected! +10 points";
+        }
+    }
+}
 
 function startLevel2() {
     currentLevel = 2;
@@ -304,11 +333,13 @@ function endGame(text) {
 function drawGame() {
     drawBackground();
     drawObstacles();
+    drawWaste();
     drawEquationTerminal();
     drawExitDoor();
 
     if (!gameOver) {
         movePlayer();
+        collectWaste();
     }
 
     drawPlayer();
@@ -419,6 +450,11 @@ restartBtn.addEventListener("click", function () {
         { x: 350, y: 250, width: 100, height: 40 },
         { x: 500, y: 100, width: 40, height: 120 }
     ];
+    wasteItems = [
+    { x: 150, y: 50, width: 20, height: 20 },
+    { x: 300, y: 180, width: 20, height: 20 },
+    { x: 550, y: 250, width: 20, height: 20 }
+];
 
     timerElement.textContent = timeLeft;
     livesElement.textContent = lives;
