@@ -121,6 +121,14 @@ function drawEquationTerminal() {
         equationTerminal.y + 32
     );
 }
+function isNearTerminal() {
+    return (
+        player.x < equationTerminal.x + equationTerminal.width &&
+        player.x + player.width > equationTerminal.x &&
+        player.y < equationTerminal.y + equationTerminal.height &&
+        player.y + player.height > equationTerminal.y
+    );
+}
 
 // Move player
 function movePlayer() {
@@ -304,7 +312,12 @@ submitBtn.addEventListener("click", function() {
     if (gameOver || answerCorrect) {
         return;
     }
-
+    
+    if (!isNearTerminal()) {
+        message.textContent = "Move near the yellow terminal first!";
+        message.style.color = "yellow";
+        return;
+    }
     const userAnswer = Number(answerInput.value);
 
     if (answerInput.value.trim() === "") {
